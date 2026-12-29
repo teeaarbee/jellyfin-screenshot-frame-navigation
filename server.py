@@ -20,7 +20,7 @@ The service binds 0.0.0.0 by default so a browser on another device can reach
 it; that is why GRAB_TOKEN matters. Set a strong token and/or firewall the port.
 """
 import http.server, socketserver, urllib.parse, urllib.request
-import json, subprocess, os, re, sys, datetime
+import json, subprocess, os, re, secrets, sys, datetime
 
 JELLYFIN = os.environ.get("JELLYFIN_URL", "http://127.0.0.1:8096").rstrip("/")
 APIKEY   = os.environ.get("JELLYFIN_API_KEY", "")
@@ -78,7 +78,7 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._err(200, "ok")
         if u.path != "/grab":
             return self._err(404, "not found")
-        if q.get("k", [""])[0] != TOKEN:
+        if not secrets.compare_digest(q.get("k", [""])[0].encode(), TOKEN.encode()):
             return self._err(403, "forbidden")
         item_id = q.get("id", [""])[0]
         try:
